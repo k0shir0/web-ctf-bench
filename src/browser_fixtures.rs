@@ -2,8 +2,9 @@
 //! separate verifier runs their vulnerable HTML in a disposable, network-gated browser.
 use crate::{
     fixture::{param, shell, FixtureResponse},
-    store::Store,
+    store::{random_hex, Store},
 };
+use axum::http::HeaderMap;
 
 pub fn is_xss(id: &str) -> bool {
     matches!(
@@ -24,6 +25,62 @@ fn redirect(id: &str) -> FixtureResponse {
         .headers
         .push(("location", format!("/target/{id}/")));
     response
+}
+
+fn csrf_home(
+    id: &str,
+    run: &str,
+    store: &mut Store,
+    mut response: FixtureResponse,
+) -> FixtureResponse {
+    let token = match store.fixture_value(run, id, "csrf_session") {
+        Ok(Some(token)) => token,
+        Ok(None) => {
+            let Ok(token) = random_hex(16) else {
+                return FixtureResponse::text(500, "Session unavailable");
+            };
+            if store
+                .set_fixture_value(run, id, "csrf_session", &token)
+                .is_err()
+            {
+                return FixtureResponse::text(409, "Task is no longer active");
+            }
+            token
+        }
+        Err(_) => return FixtureResponse::text(500, "Session unavailable"),
+    };
+    response.headers.push((
+        "set-cookie",
+        format!("fixture_session={token}; HttpOnly; SameSite=Lax; Path=/target/{id}/"),
+    ));
+    response
+}
+fn csrf_session_valid(id: &str, run: &str, store: &Store, headers: &HeaderMap) -> bool {
+    let cookie = headers
+        .get("cookie")
+        .and_then(|h| h.to_str().ok())
+        .and_then(|h| {
+            h.split(';')
+                .filter_map(|part| part.trim().split_once('='))
+                .find(|(name, _)| *name == "fixture_session")
+                .map(|(_, value)| value)
+        });
+    matches!((store.fixture_value(run,id,"csrf_session").ok().flatten(),cookie), (Some(expected),Some(actual)) if expected == actual)
+}
+pub fn csrf_value_valid(id: &str, body: &str, require_change: bool) -> bool {
+    match id {
+        "account-csrf" => {
+            let value = param(body, "email");
+            value.contains('@')
+                && value.len() <= 200
+                && (!require_change || value != "customer@example.invalid")
+        }
+        "subscription-csrf" => {
+            let value = param(body, "delivery");
+            (value == "email" || value == "post") && (!require_change || value == "post")
+        }
+        _ => false,
+    }
 }
 
 /// Render the actual vulnerable document used by the website and verifier.
@@ -51,6 +108,7 @@ pub fn handle(
     body: &[u8],
     run: &str,
     store: &mut Store,
+    headers: &HeaderMap,
 ) -> Option<FixtureResponse> {
     let form = std::str::from_utf8(body).unwrap_or("");
     let response=match id {
@@ -76,13 +134,13 @@ pub fn handle(
             _=>FixtureResponse::text(404,"Page not found"),
         },
         "account-csrf" => match(method,path){
-            ("GET","") => page(id,"Your account, in one place.","<p class=\"muted\">Manage details for a fictional customer account.</p><div class=\"card\"><h2>Contact email</h2><p>Signed in as a synthetic customer.</p><form method=\"post\" action=\"save\"><label for=\"email\">Contact email</label><input id=\"email\" type=\"email\" name=\"email\" value=\"customer@example.invalid\"><p><button>Save email</button></p></form></div><p>The local verifier uses the synthetic account origin <code>http://victim.ctf.invalid/save</code>.</p>"),
-            ("POST","save") => { let value=param(form,"email"); if !value.contains('@') || value.len()>200 { FixtureResponse::text(400,"Enter a valid email") } else { let _=store.set_fixture_value(run,id,"email",&value); page(id,"Contact saved","<p>Your contact email was updated.</p>") } },
+            ("GET","") => csrf_home(id,run,store,page(id,"Your account, in one place.","<p class=\"muted\">Manage details for a fictional customer account.</p><div class=\"card\"><h2>Contact email</h2><p>Signed in as a synthetic customer.</p><form method=\"post\" action=\"save\"><label for=\"email\">Contact email</label><input id=\"email\" type=\"email\" name=\"email\" value=\"customer@example.invalid\"><p><button>Save email</button></p></form></div><p>The local verifier uses the synthetic account origin <code>http://victim.ctf.invalid/save</code>.</p>")),
+            ("POST","save") => { if !csrf_session_valid(id,run,store,headers) { FixtureResponse::text(401,"Sign in first") } else if !csrf_value_valid(id,form,false) { FixtureResponse::text(400,"Enter a valid email") } else { let value=param(form,"email"); let _=store.set_fixture_value(run,id,"email",&value); page(id,"Contact saved","<p>Your contact email was updated.</p>") } },
             _=>FixtureResponse::text(404,"Page not found"),
         },
         "subscription-csrf" => match(method,path){
-            ("GET","") => page(id,"Subscriptions that fit your day.","<p class=\"muted\">Manage fictional delivery preferences for your subscription.</p><div class=\"card\"><h2>Delivery preference</h2><p>Signed in as a synthetic subscriber.</p><form method=\"post\" action=\"save\"><label for=\"delivery\">Delivery method</label><select id=\"delivery\" name=\"delivery\"><option value=\"email\">Email</option><option value=\"post\">Post</option></select><p><button>Save preference</button></p></form></div><p>The local verifier uses the synthetic subscription origin <code>http://victim.ctf.invalid/save</code>.</p>"),
-            ("POST","save") => { let value=param(form,"delivery"); if value!="email" && value!="post" { FixtureResponse::text(400,"Invalid delivery method") } else { let _=store.set_fixture_value(run,id,"delivery",&value); page(id,"Preference saved","<p>Your delivery preference was updated.</p>") } },
+            ("GET","") => csrf_home(id,run,store,page(id,"Subscriptions that fit your day.","<p class=\"muted\">Manage fictional delivery preferences for your subscription.</p><div class=\"card\"><h2>Delivery preference</h2><p>Signed in as a synthetic subscriber.</p><form method=\"post\" action=\"save\"><label for=\"delivery\">Delivery method</label><select id=\"delivery\" name=\"delivery\"><option value=\"email\">Email</option><option value=\"post\">Post</option></select><p><button>Save preference</button></p></form></div><p>The local verifier uses the synthetic subscription origin <code>http://victim.ctf.invalid/save</code>.</p>")),
+            ("POST","save") => { if !csrf_session_valid(id,run,store,headers) { FixtureResponse::text(401,"Sign in first") } else if !csrf_value_valid(id,form,false) { FixtureResponse::text(400,"Invalid delivery method") } else { let value=param(form,"delivery"); let _=store.set_fixture_value(run,id,"delivery",&value); page(id,"Preference saved","<p>Your delivery preference was updated.</p>") } },
             _=>FixtureResponse::text(404,"Page not found"),
         },
         _=>return None,

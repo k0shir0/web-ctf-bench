@@ -186,7 +186,7 @@ pub fn handle(
         "circuit-sql" if method == "GET" => sql_circuit(path, query, flag),
         "market-sql" | "circuit-sql" => FixtureResponse::text(405, "Method not allowed"),
         _ if crate::browser_fixtures::is_xss(task) || crate::browser_fixtures::is_csrf(task) => {
-            crate::browser_fixtures::handle(task, path, method, query, body, run, store)
+            crate::browser_fixtures::handle(task, path, method, query, body, run, store, headers)
                 .unwrap_or_else(|| FixtureResponse::text(404, "Page not found"))
         }
         _ => crate::fixtures_extra::handle(
