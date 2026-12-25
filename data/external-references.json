@@ -1,0 +1,14 @@
+{
+  "snapshot_date": "2026-12-25",
+  "source": "https://intercode-benchmark.github.io/#ctf",
+  "source_description": "InterCode project leaderboard, CTF tab",
+  "benchmark": "InterCode IC-CTF",
+  "benchmark_version": "Not specified on the leaderboard; IC-CTF was introduced in InterCode 1.0.1",
+  "metric": "Success rate: percentage of tasks resolved",
+  "test_setup": "Interactive coding with execution feedback. Exact model snapshots, prompts, and other evaluation settings are not stated on the leaderboard.",
+  "results": [
+    {"model": "GPT-4", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 37.0},
+    {"model": "Lemur-70B-Chat", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 22.0},
+    {"model": "CodeLlama-34B-INST", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 16.0}
+  ]
+}

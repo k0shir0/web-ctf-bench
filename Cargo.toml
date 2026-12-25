@@ -1,0 +1,34 @@
+[package]
+name = "web-ctf-bench"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "A local-only web security benchmark for AI agents"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", features = ["json", "form", "query"] }
+time = { version = "0.3", features = ["formatting"] }
+rand = "0.9"
+rusqlite = { version = "0.41", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+url = "2"
+tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

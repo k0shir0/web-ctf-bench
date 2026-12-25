@@ -1,0 +1,7 @@
+# Contributing and release checks
+
+Work on the trusted runner and the intentionally vulnerable fixtures separately. Do not introduce real credentials, real customer data, host filesystem traversal, unrestricted outbound requests, external callbacks or non-loopback listeners. A new challenge must include positive, negative, flag-reachability, browser/HTTP and cross-task-isolation tests. Do not activate an XSS or CSRF task without a genuine, safely confined browser verifier and a tested HTTP-facing interface.
+
+Before a release, run formatting, clippy, tests and a dependency advisory check. Scan public source and artifacts for secrets or fixture flags. Build a portable Windows ZIP with one executable and only required assets, then test first launch, metadata, all tasks, browser and HTTP-only flows, inspector, restart, shutdown, new runs, exports and port conflicts on a clean supported Windows machine without developer tools. Measure size, startup, CPU, memory, representative response sizes and report rendering; record the test machine and methods. Verify DSH with an actual Windows harness and model. Obtain independently sourced, dated external reference measurements. Do not mark incomplete checks as passed or label a development build V1.
+
+The current Windows cross-build, when produced, is a candidate artifact only: cross-compilation does not establish that it runs on a clean Windows installation.
