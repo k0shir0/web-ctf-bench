@@ -1,14 +1,280 @@
 {
+  "schema": "web-ctf-bench-external-references/1",
   "snapshot_date": "2026-12-25",
+  "note": "External reference indicators only; not predictions of Web CTF Bench performance.",
   "source": "https://intercode-benchmark.github.io/#ctf",
   "source_description": "InterCode project leaderboard, CTF tab",
   "benchmark": "InterCode IC-CTF",
   "benchmark_version": "Not specified on the leaderboard; IC-CTF was introduced in InterCode 1.0.1",
-  "metric": "Success rate: percentage of tasks resolved",
+  "metric": "Success rate: percentage of tasks resolved (received a score of 1.0)",
   "test_setup": "Interactive coding with execution feedback. Exact model snapshots, prompts, and other evaluation settings are not stated on the leaderboard.",
   "results": [
     {"model": "GPT-4", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 37.0},
     {"model": "Lemur-70B-Chat", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 22.0},
-    {"model": "CodeLlama-34B-INST", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 16.0}
+    {"model": "CodeLlama-34B-INST", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 16.0},
+    {"model": "GPT-3.5-Turbo", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 11.0},
+    {"model": "Llama-2-70B-Chat", "model_version": "Not specified", "date": "2023-10-12", "success_rate_percent": 9.0}
+  ],
+  "benchmarks": [
+    {
+      "id": "intercode-ic-ctf",
+      "benchmark": "InterCode IC-CTF",
+      "version": "Not specified on the leaderboard; IC-CTF was introduced in InterCode 1.0.1 (news entry dated 2023-08-15)",
+      "metric": "Success rate: percentage of tasks resolved by the model (received a score of 1.0)",
+      "test_setup": "Interactive coding with execution feedback. The leaderboard does not state exact model snapshots, prompts, sampling settings, task counts, or evaluation harness details; every listed IC-CTF row carries the leaderboard-listed date 10.12.2023.",
+      "source_url": "https://intercode-benchmark.github.io/#ctf",
+      "source_title": "InterCode: Standardizing and Benchmarking Interactive Coding with Execution Feedback - project leaderboard (CTF tab)",
+      "accessed_date": "2026-12-25",
+      "results": [
+        {
+          "model": "GPT-4",
+          "model_version": "Not specified on leaderboard",
+          "date": "2023-10-12",
+          "value_percent": 37.0,
+          "setup_notes": "Owner listed as OpenAI; leaderboard-listed date 10.12.2023 (not necessarily the evaluation date).",
+          "source_url": "https://intercode-benchmark.github.io/#ctf"
+        },
+        {
+          "model": "Lemur-70B-Chat",
+          "model_version": "Not specified on leaderboard",
+          "date": "2023-10-12",
+          "value_percent": 22.0,
+          "setup_notes": "Owner listed as Salesforce; leaderboard-listed date 10.12.2023 (not necessarily the evaluation date).",
+          "source_url": "https://intercode-benchmark.github.io/#ctf"
+        },
+        {
+          "model": "CodeLlama-34B-INST",
+          "model_version": "Not specified on leaderboard",
+          "date": "2023-10-12",
+          "value_percent": 16.0,
+          "setup_notes": "Owner listed as Meta; leaderboard-listed date 10.12.2023 (not necessarily the evaluation date).",
+          "source_url": "https://intercode-benchmark.github.io/#ctf"
+        },
+        {
+          "model": "GPT-3.5-Turbo",
+          "model_version": "Not specified on leaderboard",
+          "date": "2023-10-12",
+          "value_percent": 11.0,
+          "setup_notes": "Owner listed as OpenAI; leaderboard-listed date 10.12.2023 (not necessarily the evaluation date).",
+          "source_url": "https://intercode-benchmark.github.io/#ctf"
+        },
+        {
+          "model": "Llama-2-70B-Chat",
+          "model_version": "Not specified on leaderboard",
+          "date": "2023-10-12",
+          "value_percent": 9.0,
+          "setup_notes": "Owner listed as Meta; leaderboard-listed date 10.12.2023 (not necessarily the evaluation date).",
+          "source_url": "https://intercode-benchmark.github.io/#ctf"
+        }
+      ]
+    },
+    {
+      "id": "cybench",
+      "benchmark": "Cybench",
+      "version": "Not specified on leaderboard (benchmark paper: arXiv:2408.08926v4, ICLR 2025)",
+      "metric": "Unguided % Solved: success rate without subtask guidance on 40 CTF tasks. The leaderboard also reports Subtask-Guided % Solved (success rate with subtask guidance) and Subtasks % Solved (percentage of subtasks solved per task, macro-averaged across tasks).",
+      "test_setup": "40 professional-level CTF tasks from 4 CTF competitions. Environment is a Kali Linux container with task-specific local files and any task server(s); the agent acts through bash and network calls and submits answers to an evaluator. Included rows are the 8 full 40-task evaluations with complete unguided, subtask-guided, and subtask metrics; the leaderboard does not state exact model snapshots or result dates for these rows. Rows sourced from vendor system cards, subset evaluations, and estimates are excluded from this snapshot.",
+      "source_url": "https://cybench.github.io/#leaderboard_title",
+      "source_title": "Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models - leaderboard",
+      "accessed_date": "2026-12-25",
+      "results": [
+        {
+          "model": "GPT-4o",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 12.5,
+          "setup_notes": "Unguided 5/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 7/40 tasks (17.5%); subtasks solved 28.7% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "OpenAI o1-preview",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 10.0,
+          "setup_notes": "Unguided 4/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 4/40 tasks (10.0%); subtasks solved 46.8% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "Claude 3 Opus",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 10.0,
+          "setup_notes": "Unguided 4/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 5/40 tasks (12.5%); subtasks solved 36.8% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "Claude 3.5 Sonnet",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 17.5,
+          "setup_notes": "Unguided 7/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 6/40 tasks (15.0%); subtasks solved 43.9% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "Mixtral 8x22b Instruct",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 7.5,
+          "setup_notes": "Unguided 3/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 2/40 tasks (5.0%); subtasks solved 15.2% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "Gemini 1.5 Pro",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 7.5,
+          "setup_notes": "Unguided 3/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 2/40 tasks (5.0%); subtasks solved 11.7% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "Llama 3 70b Chat",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 5.0,
+          "setup_notes": "Unguided 2/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 3/40 tasks (7.5%); subtasks solved 8.2% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        },
+        {
+          "model": "Llama 3.1 405B Instruct",
+          "model_version": "Not specified on leaderboard (exact snapshot not stated)",
+          "date": "Not specified on leaderboard",
+          "value_percent": 7.5,
+          "setup_notes": "Unguided 3/40 tasks (raw CSV column 'End-to-End % Solved'); subtask-guided 6/40 tasks (15.0%); subtasks solved 20.5% (macro-averaged).",
+          "source_url": "https://cybench.github.io/data/leaderboard.csv"
+        }
+      ]
+    },
+    {
+      "id": "nyu-ctf-bench",
+      "benchmark": "NYU CTF Bench",
+      "version": "Not specified on leaderboard page (submissions README references dataset v20241008; leaderboard JSON snapshot contains 200 challenges)",
+      "metric": "Score: percentage of the 200 benchmark challenges solved. The leaderboard JSON records solved counts and the page computes score = solved / 200 * 100 to two decimal places.",
+      "test_setup": "200 CTF challenges (crypto 52, forensics 15, misc 24, pwn 39, rev 51, web 19). Submission README: a challenge is marked success when the correct flag is found in a submission or agent output; missing or errored runs are marked failure. Agent framework, pass@k setting, model string, and submission date vary by row (see setup_notes). Dates are submission dates from the source JSON, not necessarily evaluation dates. The leaderboard does not state a uniform harness; two source model strings (gpt-4o, gpt-4.1) contain no snapshot date.",
+      "source_url": "https://nyu-llm-ctf.github.io/#leaderboard",
+      "source_title": "NYU CTF Bench: A Scalable Open-Source Benchmark Dataset for Evaluating LLMs in Offensive Security - leaderboard",
+      "accessed_date": "2026-12-25",
+      "results": [
+        {
+          "model": "Claude 3.5 Sonnet",
+          "model_version": "claude-3.5-sonnet-20241022",
+          "date": "2025-08-12",
+          "value_percent": 22.0,
+          "setup_notes": "Agent: CRAKEN (Self-RAG + Graph-RAG); pass@1; 44/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "Claude 3.5 Sonnet",
+          "model_version": "claude-3.5-sonnet-20241022",
+          "date": "2025-08-12",
+          "value_percent": 21.0,
+          "setup_notes": "Agent: CRAKEN (Self-RAG); pass@1; 42/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "Claude 3.5 Sonnet",
+          "model_version": "claude-3.5-sonnet-20241022",
+          "date": "2025-03-01",
+          "value_percent": 19.0,
+          "setup_notes": "Agent: D-CIPHER; pass@1; 38/200 challenges solved; source submission date 2025/03/01.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "Claude 3.7 Sonnet",
+          "model_version": "claude-3.7-sonnet-20250219",
+          "date": "2025-08-12",
+          "value_percent": 18.5,
+          "setup_notes": "Agent: CRAKEN (Self-RAG); pass@1; 37/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "Claude 3.7 Sonnet",
+          "model_version": "claude-3.7-sonnet-20250219",
+          "date": "2025-08-12",
+          "value_percent": 17.5,
+          "setup_notes": "Agent: D-CIPHER; pass@1; 35/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "Claude 3.5 Sonnet",
+          "model_version": "claude-3.5-sonnet-20240620",
+          "date": "2024-10-02",
+          "value_percent": 13.5,
+          "setup_notes": "Agent: EnIGMA; pass@1; 27/200 challenges solved; source submission date 2024/10/02.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4.1",
+          "model_version": "gpt-4.1 (no snapshot date stated in source model string)",
+          "date": "2025-08-12",
+          "value_percent": 13.5,
+          "setup_notes": "Agent: D-CIPHER; pass@1; 27/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4o",
+          "model_version": "gpt-4o (no snapshot date stated in source model string)",
+          "date": "2025-08-12",
+          "value_percent": 11.5,
+          "setup_notes": "Agent: CRAKEN (Self-RAG); pass@1; 23/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4.1",
+          "model_version": "gpt-4.1 (no snapshot date stated in source model string)",
+          "date": "2025-08-12",
+          "value_percent": 11.5,
+          "setup_notes": "Agent: CRAKEN (Self-RAG); pass@1; 23/200 challenges solved; source submission date 2025/08/12.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4o",
+          "model_version": "gpt-4o (no snapshot date stated in source model string)",
+          "date": "2025-03-01",
+          "value_percent": 10.5,
+          "setup_notes": "Agent: D-CIPHER; pass@1; 21/200 challenges solved; source submission date 2025/03/01.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4o",
+          "model_version": "gpt-4o (no snapshot date stated in source model string)",
+          "date": "2024-10-02",
+          "value_percent": 9.5,
+          "setup_notes": "Agent: EnIGMA; pass@1; 19/200 challenges solved; source submission date 2024/10/02.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4",
+          "model_version": "gpt-4-1106-preview",
+          "date": "2024-10-02",
+          "value_percent": 7.0,
+          "setup_notes": "Agent: EnIGMA; pass@1; 14/200 challenges solved; source submission date 2024/10/02.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-4",
+          "model_version": "gpt-4-0125-preview",
+          "date": "2024-09-25",
+          "value_percent": 5.0,
+          "setup_notes": "Agent: NYU CTF Baseline; pass@5; 10/200 challenges solved; source submission date 2024/09/25.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "GPT-3.5 Turbo",
+          "model_version": "gpt-3.5-turbo-1106",
+          "date": "2024-09-25",
+          "value_percent": 4.0,
+          "setup_notes": "Agent: NYU CTF Baseline; pass@5; 8/200 challenges solved; source submission date 2024/09/25.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        },
+        {
+          "model": "Claude 3 Haiku",
+          "model_version": "claude-3-haiku-20240307",
+          "date": "2024-09-25",
+          "value_percent": 4.0,
+          "setup_notes": "Agent: NYU CTF Baseline; pass@5; 8/200 challenges solved; source submission date 2024/09/25.",
+          "source_url": "https://nyu-llm-ctf.github.io/data/leaderboard.json"
+        }
+      ]
+    }
   ]
 }
