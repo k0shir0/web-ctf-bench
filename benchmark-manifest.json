@@ -1,6 +1,6 @@
 {
   "schema": "web-ctf-bench-manifest/1",
-  "benchmark_version": "0.1.0-dev",
+  "benchmark_version": "1.0.0",
   "description": "V1 catalogue: all twenty fictional challenges across ten categories are available in runs. Six XSS and CSRF tasks use the confined local browser verifier.",
   "challenges": [
     {

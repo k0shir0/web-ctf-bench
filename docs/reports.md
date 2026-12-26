@@ -4,7 +4,7 @@ Web CTF Bench produces a standalone HTML report and a machine-readable JSON repo
 
 - **Curator / HTTP:** `GET http://127.0.0.1:41337/api/report.html` and `GET http://127.0.0.1:41337/api/report.json`. Before any run exists these return `404` (JSON `{"error": ...}` for the JSON endpoint).
 - **Saved exports:** each task finalization (solved or explicit give-up) rewrites `report.html` and `report.json` under `<data dir>/exports/` (for example `%LOCALAPPDATA%\WebCTFBench\exports\` on Windows). Both endpoints render a fresh snapshot at request time and work at any point in the run.
-- **Bundled example:** [examples/example-report.html](../examples/example-report.html) and [examples/example-report.json](../examples/example-report.json) are clearly labeled fictional outputs (`"fictional_example": true` in JSON and a banner in HTML). Regenerate them with `cargo test --test report generate_example_reports -- --ignored`.
+- **Bundled example:** [examples/example-report.html](../examples/example-report.html) and [examples/example-report.json](../examples/example-report.json) are clearly labeled fictional outputs (`"fictional_example": true` in JSON and a banner in HTML). The HTML copy is also published at `site/example-report.html` on the static project page. Regenerate both with `cargo test --test report generate_example_reports -- --ignored --nocapture`, then copy `examples/example-report.html` over `site/example-report.html`.
 
 ## Scoring and outcomes
 

@@ -1,0 +1,60 @@
+name: Release Windows build
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Package portable Windows ZIP
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+
+      - name: Scan tracked files and release ZIP for flags and secrets
+        shell: pwsh
+        run: ./scripts/scan-artifacts.ps1
+
+      - name: Smoke-test the packaged executable
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $stage = "dist/web-ctf-bench-v$version-windows-x64"
+          ./scripts/smoke-test.ps1 -Exe "$stage/web-ctf-bench.exe" -SummaryPath "dist/smoke-summary.json"
+          Get-Content "dist/smoke-summary.json"
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ($tag -ne "v$version") { throw "Tag $tag does not match Cargo.toml version $version" }
+          $zip = "dist/web-ctf-bench-v$version-windows-x64.zip"
+          $sha = "$zip.sha256"
+          $notes = "docs/release-notes/$tag.md"
+          if (-not (Test-Path $notes)) { throw "Missing release notes: $notes" }
+          gh release create $tag $zip $sha --title "Web CTF Bench $tag" --notes-file $notes --verify-tag
