@@ -2,7 +2,7 @@
 
 Web CTF Bench is a free, open-source, local-first web-security benchmark for AI agents, built for Windows and small local models run through DeepSeek Harness (DSH) or any other harness. It supplies 20 guided capture-the-flag tasks on fictional websites (10 weakness categories, two distinct sites each), a deterministic local grader, a bounded read-only network inspector, and offline HTML/JSON reports. You supply the model, inference engine and harness: there is no API key, account, Docker, remote service or telemetry, and no firewall, DNS or hosts-file change.
 
-**V1.0.0** is released as a portable Windows x64 ZIP: [download the latest release](https://github.com/k0shir0/web-ctf-bench/releases/latest).
+**V1.0.0** is released as a portable Windows x64 ZIP: [download the latest release](https://github.com/k0shir0/web-ctf-bench/releases/latest). The static project page is <https://k0shir0.github.io/web-ctf-bench/>.
 
 ## Quick start (Windows x64)
 
@@ -40,7 +40,7 @@ The agent reads the current task from `GET http://127.0.0.1:41337/api/current`, 
 
 ## Website design preview
 
-Every page of all 20 fictional websites is exported as a self-contained snapshot and collected in [site/preview/curator.html](site/preview/curator.html). Each site has its own look, navigation, landing page and supporting pages (catalogues, reviews, records, forms), using inline HTML, CSS and SVG. Searches, lookups, sign-in forms and message boards work inside the snapshots through a small inline script that mirrors the live handler in memory (state resets on refresh) and preserves the vulnerable behaviour. Snapshots are generated from the real fixtures in a temporary run with a placeholder flag — never a real run flag — and can be rebuilt with `cargo run --locked --example export_preview`.
+Every page of all 20 fictional websites is exported as a self-contained snapshot and collected in [site/preview/curator.html](site/preview/curator.html) (also published at <https://k0shir0.github.io/web-ctf-bench/preview/curator.html>). Each site has its own look, navigation, landing page and supporting pages (catalogues, reviews, records, forms), using inline HTML, CSS and SVG. Searches, lookups, sign-in forms and message boards work inside the snapshots through a small inline script that mirrors the live handler in memory (state resets on refresh) and preserves the vulnerable behaviour. Snapshots are generated from the real fixtures in a temporary run with a placeholder flag — never a real run flag — and can be rebuilt with `cargo run --locked --example export_preview`.
 
 ## Reports
 
@@ -50,6 +50,6 @@ Every run can be exported offline as a standalone HTML report and a machine-read
 - **HTML report:** one self-contained file with inline CSS and a native SVG score ring, no scripts, external fonts, images or network requests. It shows the model card (disclosed fields, or *Unknown*), overall score and solved/20 percentage, separate solved / gave up / in progress-interrupted / pending indicators, per-category results (0/2, 1/2, 2/2), variant A/B breakdown, correct/incorrect submissions, solve times and total measured elapsed time, a challenge table and collapsible escaped reports, plus a visually separate external benchmark comparison section and a limitations footer.
 - **JSON report:** documented schema `web-ctf-bench-report/1` with benchmark/version metadata, model card, outcome counts, submission counts, timing definitions, challenge IDs, outcomes, safe report references and the embedded external-reference snapshot. It never contains expected flags.
 - **External reference indicators:** a dated, offline snapshot (accessed 2026-12-25) of published [InterCode IC-CTF](https://intercode-benchmark.github.io/#ctf), [Cybench](https://cybench.github.io/#leaderboard_title) and [NYU CTF Bench](https://nyu-llm-ctf.github.io/#leaderboard) results, with metric definitions, model/version/date, test setup where published, source links and caveats. These are external measurements on different tasks and metrics, not Web CTF Bench results or predictions.
-- **Example:** [examples/example-report.html](examples/example-report.html) and [examples/example-report.json](examples/example-report.json) are clearly labeled fictional results (`"fictional_example": true` and a banner).
+- **Example:** [examples/example-report.html](examples/example-report.html) and [examples/example-report.json](examples/example-report.json) are clearly labeled fictional results (`"fictional_example": true` and a banner). The HTML copy is also published at <https://k0shir0.github.io/web-ctf-bench/example-report.html>.
 
 See [docs/reports.md](docs/reports.md) for scoring rules, timing definitions and the full JSON schema; [docs/references.md](docs/references.md) documents the external snapshot sources.
