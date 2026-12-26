@@ -1,5 +1,6 @@
+use std::collections::HashSet;
 use web_ctf_bench::{
-    catalog::{playable, CHALLENGES},
+    catalog::{is_browser_verified, playable, CHALLENGES},
     store::{Metadata, Store, StoreError, Submission},
 };
 
@@ -146,4 +147,69 @@ fn every_task_can_finish_once_and_pending_is_not_a_give_up() {
     assert_eq!(snapshot.status.completed, playable().count());
     assert_eq!(snapshot.status.solved, playable().count().div_ceil(2));
     assert!(snapshot.status.task.is_none());
+}
+
+#[test]
+fn all_twenty_tasks_are_playable_and_have_distinct_unpredictable_flags() {
+    assert_eq!(CHALLENGES.len(), 20);
+    assert_eq!(playable().count(), 20);
+    assert_eq!(
+        playable()
+            .filter(|task| is_browser_verified(task.id))
+            .count(),
+        6
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("state.db");
+    let mut store = Store::open(&path).unwrap();
+    let run = store.start(Metadata::default(), false).unwrap();
+    let snapshot = store.snapshot().unwrap().unwrap();
+    assert_eq!(snapshot.tasks.len(), 20);
+    assert_eq!(
+        snapshot
+            .tasks
+            .iter()
+            .filter(|task| task.outcome == "pending")
+            .count(),
+        19
+    );
+    assert_eq!(snapshot.tasks[0].outcome, "active");
+    let mut flags = HashSet::new();
+    for task in playable() {
+        let (active_run, flag) = store.active_flag(task.id).unwrap().unwrap();
+        assert_eq!(active_run, run.run_id);
+        assert_eq!(flag.len(), 53, "{} flag shape", task.id);
+        assert!(flag.starts_with("WCB{") && flag.ends_with('}'));
+        let hex = &flag[4..flag.len() - 1];
+        assert!(hex.len() == 48 && hex.chars().all(|c| c.is_ascii_hexdigit()));
+        assert!(flags.insert(flag.clone()), "{} duplicated a flag", task.id);
+        if is_browser_verified(task.id) {
+            // Browser tasks award flags only after verification, never from the
+            // fixture. The store still issues a unique flag for each one.
+            assert_eq!(store.active_flag(task.id).unwrap().unwrap().1, flag);
+        }
+        let verdict = store
+            .submit(submission(
+                &run.run_id,
+                task.id,
+                "give_up",
+                None,
+                "Checked flag uniqueness.",
+            ))
+            .unwrap();
+        assert_eq!(verdict, "gave_up");
+    }
+    assert_eq!(flags.len(), 20);
+    drop(store);
+    // Flags survive restart; a fresh run issues entirely new flags.
+    let mut store = Store::open(&path).unwrap();
+    let fresh = store.start(Metadata::default(), true).unwrap();
+    assert_ne!(fresh.run_id, run.run_id);
+    let (_, new_flag) = store.active_flag(CHALLENGES[0].id).unwrap().unwrap();
+    assert!(!flags.contains(&new_flag));
+    let snapshot_text = serde_json::to_string(&store.snapshot().unwrap().unwrap()).unwrap();
+    assert!(!snapshot_text.contains(&new_flag));
+    for flag in &flags {
+        assert!(!snapshot_text.contains(flag));
+    }
 }

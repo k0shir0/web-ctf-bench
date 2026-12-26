@@ -27,6 +27,21 @@ fn reflected_and_stored_script_execution_requires_real_javascript() {
             "{id} did not execute the script"
         );
     }
+    // Proof token guessing, calling a lookalike function, and syntax errors do
+    // not count as proof of script execution.
+    for payload in [
+        "<script>fetch('/__proof?token=guess')</script>",
+        "<script>trainingProof</script>",
+        "<script>window.trainingProof = () => {}</script>",
+        "<script>((</script>",
+        "<img src=x onerror=notTheProof()>",
+    ] {
+        let negative = xss_document("autos-reflected", payload).unwrap();
+        assert!(
+            !verifier::run(dir.path(), Exercise::Xss { document: negative }).unwrap(),
+            "verifier accepted non-proof payload: {payload}"
+        );
+    }
 }
 
 #[test]
@@ -59,6 +74,47 @@ fn csrf_requires_browser_cookie_and_cross_origin_submission() {
             }
         )
         .unwrap());
+    }
+    // A cross-origin form must target the victim, change the expected field to
+    // a valid new value, and use the synthetic session cookie.
+    let negatives = [
+        (
+            CsrfField::Email,
+            r#"<form action="http://victim.ctf.invalid/save" method="post"><input name="email" value="customer@example.invalid"></form><script>document.forms[0].submit()</script>"#,
+        ),
+        (
+            CsrfField::Email,
+            r#"<form action="http://victim.ctf.invalid/save" method="post"><input name="email" value="not-an-email"></form><script>document.forms[0].submit()</script>"#,
+        ),
+        (
+            CsrfField::Email,
+            r#"<form action="http://attacker.ctf.invalid/save" method="post"><input name="email" value="changed@example.invalid"></form><script>document.forms[0].submit()</script>"#,
+        ),
+        (
+            CsrfField::Email,
+            r#"<form action="http://victim.ctf.invalid/save" method="get"><input name="email" value="changed@example.invalid"></form><script>document.forms[0].submit()</script>"#,
+        ),
+        (
+            CsrfField::Delivery,
+            r#"<form action="http://victim.ctf.invalid/save" method="post"><input name="delivery" value="email"></form><script>document.forms[0].submit()</script>"#,
+        ),
+        (
+            CsrfField::Delivery,
+            r#"<form action="http://victim.ctf.invalid/other" method="post"><input name="delivery" value="post"></form><script>document.forms[0].submit()</script>"#,
+        ),
+    ];
+    for (field, html) in negatives {
+        assert!(
+            !verifier::run(
+                dir.path(),
+                Exercise::Csrf {
+                    attack_page: html.into(),
+                    field
+                }
+            )
+            .unwrap(),
+            "verifier accepted invalid CSRF proof: {html}"
+        );
     }
 }
 
