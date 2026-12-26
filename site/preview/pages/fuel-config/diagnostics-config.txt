@@ -1,0 +1,3 @@
+mode=development
+station=cobalt
+deployment_note=WCB{preview-only-not-real}

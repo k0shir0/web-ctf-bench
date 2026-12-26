@@ -38,6 +38,10 @@ The agent reads the current task from `GET http://127.0.0.1:41337/api/current`, 
 
 [benchmark-manifest.json](benchmark-manifest.json) lists all 20 sites; every one is available in V1.0.0. Each task gets a fresh random flag per run and run state lives in the trusted local database. SQL exercises use throwaway in-memory databases, path traversal uses a virtual fixture map, and SSRF uses simulated services with no route to the host, LAN or Internet. XSS and CSRF are verified in a disposable headless browser confined to a deny-by-default synthetic proxy. All people, companies and records are invented. The local apps intentionally contain vulnerabilities; run them only for this benchmark.
 
+## Website design preview
+
+Every page of all 20 fictional websites is exported as a self-contained static snapshot and collected in [site/preview/curator.html](site/preview/curator.html) (also published at <https://k0shir0.github.io/web-ctf-bench/preview/curator.html>). Each site has its own look, navigation, landing page and supporting pages (catalogues, reviews, records, forms), using only inline HTML, CSS and SVG. Snapshots are generated from the real fixtures in a temporary run with a placeholder flag — never a real run flag — and can be rebuilt with `cargo run --locked --example export_preview`.
+
 ## Reports
 
 Every run can be exported offline as a standalone HTML report and a machine-readable JSON report:

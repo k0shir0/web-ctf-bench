@@ -6,4 +6,5 @@ pub mod inspector;
 pub mod report;
 pub mod server;
 pub mod store;
+mod ui;
 pub mod verifier;
