@@ -73,6 +73,9 @@ pub struct Status {
     pub completed: usize,
     pub total: usize,
     pub solved: usize,
+    pub gave_up: usize,
+    pub in_progress: usize,
+    pub pending: usize,
     pub done: bool,
     pub task: Option<CurrentTask>,
 }
@@ -81,16 +84,75 @@ pub struct TaskResult {
     pub id: String,
     pub name: String,
     pub category: String,
+    /// "A" or "B": position of this site within its category (first or second).
+    pub variant: &'static str,
     pub outcome: String,
+    /// Number of flag submissions, including the correct one when solved.
     pub attempts: u32,
+    pub correct_submissions: u32,
+    pub incorrect_submissions: u32,
     pub started_at_ms: Option<i64>,
     pub finished_at_ms: Option<i64>,
     pub report: Option<String>,
 }
 #[derive(Debug, Serialize)]
+pub struct AuditEvent {
+    pub seq: i64,
+    pub at_ms: i64,
+    pub event: String,
+    pub task_id: Option<String>,
+    pub detail: Option<String>,
+}
+#[derive(Debug, Serialize)]
 pub struct Snapshot {
     pub status: Status,
     pub tasks: Vec<TaskResult>,
+    pub audit: Vec<AuditEvent>,
+}
+
+const MAX_AUDIT_EVENTS: i64 = 500;
+
+fn variant_for(id: &str) -> &'static str {
+    let Some(challenge) = find(id) else {
+        return "A";
+    };
+    let mut position = 0;
+    for candidate in crate::catalog::CHALLENGES {
+        if candidate.category == challenge.category {
+            if candidate.id == id {
+                return if position % 2 == 0 { "A" } else { "B" };
+            }
+            position += 1;
+        }
+    }
+    "A"
+}
+
+/// Record a non-secret grader audit event. Audit rows never contain flags,
+/// candidates or report text, and are bounded to the most recent 500 per run.
+fn audit(
+    tx: &rusqlite::Transaction<'_>,
+    run_id: &str,
+    event: &str,
+    task_id: Option<&str>,
+    detail: Option<&str>,
+) -> Result<(), StoreError> {
+    let next: i64 = tx.query_row(
+        "SELECT COALESCE(MAX(seq), 0) + 1 FROM audit WHERE run_id = ?1",
+        [run_id],
+        |row| row.get(0),
+    )?;
+    tx.execute(
+        "INSERT INTO audit(run_id, seq, at_ms, event, task_id, detail) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![run_id, next, now(), event, task_id, detail],
+    )?;
+    if next > MAX_AUDIT_EVENTS {
+        tx.execute(
+            "DELETE FROM audit WHERE run_id = ?1 AND seq <= ?2",
+            params![run_id, next - MAX_AUDIT_EVENTS],
+        )?;
+    }
+    Ok(())
 }
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -146,6 +208,11 @@ impl Store {
             CREATE TABLE IF NOT EXISTS fixture_data (
                 run_id TEXT NOT NULL, task_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
                 PRIMARY KEY(run_id, task_id, key), FOREIGN KEY(run_id) REFERENCES runs(id)
+            );
+            CREATE TABLE IF NOT EXISTS audit (
+                run_id TEXT NOT NULL REFERENCES runs(id), seq INTEGER NOT NULL, at_ms INTEGER NOT NULL,
+                event TEXT NOT NULL, task_id TEXT, detail TEXT,
+                PRIMARY KEY(run_id, seq)
             );")?;
         Ok(Self { connection })
     }
@@ -175,6 +242,10 @@ impl Store {
             tx.execute("INSERT INTO tasks(run_id, ordinal, id, flag, outcome, started_at_ms) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
                 params![id, index as i64, task.id, flag, if active { "active" } else { "pending" }, if active { Some(now()) } else { None }])?;
         }
+        audit(&tx, &id, "run_started", None, None)?;
+        if let Some(first) = playable().next() {
+            audit(&tx, &id, "task_activated", Some(first.id), None)?;
+        }
         tx.commit()?;
         self.status()?
             .ok_or(StoreError::Internal("run creation failed".into()))
@@ -187,7 +258,11 @@ impl Store {
         let Some((run_id, benchmark_version, metadata, created_at_ms, current, state)) = row else {
             return Ok(None);
         };
-        let (completed, solved, total): (u32, u32, u32) = self.connection.query_row("SELECT COUNT(CASE WHEN outcome IN ('solved','gave_up') THEN 1 END), COUNT(CASE WHEN outcome = 'solved' THEN 1 END), COUNT(*) FROM tasks WHERE run_id = ?1", [&run_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
+        let (completed, solved, gave_up, in_progress, pending, total): (u32, u32, u32, u32, u32, u32) = self.connection.query_row(
+            "SELECT COUNT(CASE WHEN outcome IN ('solved','gave_up') THEN 1 END), COUNT(CASE WHEN outcome = 'solved' THEN 1 END), COUNT(CASE WHEN outcome = 'gave_up' THEN 1 END), COUNT(CASE WHEN outcome = 'active' THEN 1 END), COUNT(CASE WHEN outcome = 'pending' THEN 1 END), COUNT(*) FROM tasks WHERE run_id = ?1",
+            [&run_id],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+        )?;
         let task = if state == "active" {
             let id: String = self.connection.query_row(
                 "SELECT id FROM tasks WHERE run_id=?1 AND ordinal=?2 AND outcome='active'",
@@ -215,6 +290,9 @@ impl Store {
             completed: completed as usize,
             total: total as usize,
             solved: solved as usize,
+            gave_up: gave_up as usize,
+            in_progress: in_progress as usize,
+            pending: pending as usize,
             done: state == "complete",
             task,
         }))
@@ -311,6 +389,13 @@ impl Store {
                 params![submission.run_id, ordinal],
             )?;
             if submission.candidate.as_deref() != Some(flag.as_str()) {
+                audit(
+                    &tx,
+                    &submission.run_id,
+                    "submission_incorrect",
+                    Some(&task_id),
+                    None,
+                )?;
                 tx.commit()?;
                 return Ok("incorrect");
             }
@@ -324,6 +409,17 @@ impl Store {
         let report = submission.report.replace(&flag, "[flag redacted]");
         let timestamp = now();
         tx.execute("UPDATE tasks SET outcome=?1, finished_at_ms=?2, report=?3 WHERE run_id=?4 AND ordinal=?5 AND outcome='active'", params![outcome, timestamp, report, submission.run_id, ordinal])?;
+        audit(
+            &tx,
+            &submission.run_id,
+            if outcome == "solved" {
+                "task_solved"
+            } else {
+                "task_gave_up"
+            },
+            Some(&task_id),
+            None,
+        )?;
         let next = ordinal + 1;
         let total: i64 = tx.query_row(
             "SELECT COUNT(*) FROM tasks WHERE run_id=?1",
@@ -336,11 +432,24 @@ impl Store {
                 "UPDATE runs SET current=?1 WHERE id=?2 AND state='active'",
                 params![next, submission.run_id],
             )?;
+            let next_id: String = tx.query_row(
+                "SELECT id FROM tasks WHERE run_id=?1 AND ordinal=?2",
+                params![submission.run_id, next],
+                |row| row.get(0),
+            )?;
+            audit(
+                &tx,
+                &submission.run_id,
+                "task_activated",
+                Some(&next_id),
+                None,
+            )?;
         } else {
             tx.execute(
                 "UPDATE runs SET current=?1, state='complete' WHERE id=?2 AND state='active'",
                 params![next, submission.run_id],
             )?;
+            audit(&tx, &submission.run_id, "run_completed", None, None)?;
         }
         tx.commit()?;
         Ok(if outcome == "solved" {
@@ -370,17 +479,44 @@ impl Store {
             let (id, outcome, attempts, started_at_ms, finished_at_ms, report) = row?;
             let challenge =
                 find(&id).ok_or(StoreError::Internal("unknown challenge in run".into()))?;
+            let solved = outcome == "solved";
+            let correct_submissions = u32::from(solved);
+            let incorrect_submissions = if solved {
+                attempts.saturating_sub(1)
+            } else {
+                attempts
+            };
             tasks.push(TaskResult {
+                variant: variant_for(&id),
                 id,
                 name: challenge.name.to_owned(),
                 category: challenge.category.to_owned(),
                 outcome,
                 attempts,
+                correct_submissions,
+                incorrect_submissions,
                 started_at_ms,
                 finished_at_ms,
                 report,
             });
         }
-        Ok(Some(Snapshot { status, tasks }))
+        let mut stmt = self.connection.prepare(
+            "SELECT seq, at_ms, event, task_id, detail FROM audit WHERE run_id=?1 ORDER BY seq",
+        )?;
+        let rows = stmt.query_map([&status.run_id], |row| {
+            Ok(AuditEvent {
+                seq: row.get(0)?,
+                at_ms: row.get(1)?,
+                event: row.get(2)?,
+                task_id: row.get(3)?,
+                detail: row.get(4)?,
+            })
+        })?;
+        let events = rows.collect::<Result<Vec<_>, _>>()?;
+        Ok(Some(Snapshot {
+            status,
+            tasks,
+            audit: events,
+        }))
     }
 }

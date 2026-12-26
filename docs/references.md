@@ -2,7 +2,7 @@
 
 Snapshot and access date: **2026-12-25** (UTC). These are published external measurements, shown separately from Web CTF Bench results and not predictions of Web CTF Bench performance. All values below are copied from the linked primary sources; nothing is estimated or converted from a non-percentage score.
 
-Machine-readable snapshot: `data/external-references.json` (schema `web-ctf-bench-external-references/1`). The legacy top-level fields (`source`, `benchmark`, `metric`, `test_setup`, `results[]` with `success_rate_percent`) are retained for the current report renderer and mirror the InterCode IC-CTF entry.
+Machine-readable snapshot: `data/external-references.json` (schema `web-ctf-bench-external-references/1`). The report renderer reads the `benchmarks[]` array described below and embeds the whole snapshot under `external_references` in JSON and in a visually separate section of the HTML report. The legacy top-level fields (`source`, `benchmark`, `metric`, `test_setup`, `results[]` with `success_rate_percent`) are retained for backward compatibility and mirror the InterCode IC-CTF entry.
 
 ## 1. InterCode IC-CTF
 
