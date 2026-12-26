@@ -959,6 +959,112 @@ fn aliases(id: &str) -> &'static [(&'static str, &'static str)] {
     }
 }
 
+/// Shared helpers prepended to each interactive preview script. `P` is the URL
+/// query, `F` the placeholder flag and `E` an HTML escaper for non-vulnerable
+/// output. `__FLAG__` is replaced with `PLACEHOLDER_FLAG` at export time.
+const JS_PRELUDE: &str = r##"const P=new URLSearchParams(location.search),F="__FLAG__",E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])),R=(el,html)=>{el.innerHTML=html;el.querySelectorAll("script").forEach(old=>{const s=document.createElement("script");s.textContent=old.textContent;old.replaceWith(s);});};"##;
+
+/// Client-side preview behaviour for pages whose live fixtures accept input.
+/// The scripts only touch the current page (state resets on refresh, no
+/// storage, no network) and they reproduce each fixture's vulnerable handling:
+/// naive SQL emulation that still yields to the tautology/union payloads,
+/// raw `innerHTML`/attribute writes for XSS, OR-based sign-in, traversal maps
+/// for the document viewers and unvalidated internal URL fetches.
+fn runtime(id: &str) -> Option<&'static str> {
+    Some(match id {
+        "market-sql" => {
+            r##"
+if(P.has("q")){const panel=document.querySelector("main .panel"),strong=panel&&panel.querySelector("p strong"),ul=panel&&panel.querySelector("ul");if(strong&&ul){const rows=[["Garden tea","Herbal tea, packed locally"],["Stoneware mug","A sturdy everyday cup"],["Wildflower honey","Raw honey from Meadow Farm"],["Sourdough crackers","Baked this morning"],["Lavender soap","Cold-pressed, gentle bar"],["Market tote","Woven cotton, roomy"],["Lemon curd","Sharp, sweet and spreadable"],["Rosemary salt","Flaky salt with garden rosemary"],["Apple cider","Cloudy, pressed in autumn"]],q=P.get("q");let list;if(/'[^']*\bor\b\s+['"]?1['"]?\s*=\s*['"]?1/i.test(q)){list=rows.concat([["Inventory note",F]]);}else{let rx=null;try{rx=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/%/g,".*").replace(/_/g,"."),"i");}catch(e){}list=rx?rows.filter(r=>rx.test(r[0])):[];}strong.textContent=q;R(ul,list.length?list.map(r=>"<li><strong>"+E(r[0])+"</strong> — "+E(r[1])+"</li>").join(""):"<li>No products matched that search. Try <strong>tea</strong>, <strong>mug</strong> or <strong>honey</strong>.</li>");const inp=document.querySelector("form input[name=q]");if(inp)inp.value=q;}}
+"##
+        }
+        "circuit-sql" => {
+            r##"
+if(P.has("sku")){const panel=document.querySelector("main .panel"),intro=panel&&panel.querySelector("p");if(intro&&intro.textContent.indexOf("Availability for")===0){const strong=intro.querySelector("strong"),ul=panel.querySelector("ul"),sku=P.get("sku"),stock={"CH-100":["Starter board","In stock"],"CH-220":["Sensor kit","Limited stock"],"CH-310":["Jumper wire set","In stock"],"CH-405":["Logic probe","In stock"],"CH-512":["Servo pack","Low stock"],"CH-630":["OLED display","In stock"],"CH-740":["Relay module","In stock"],"CH-815":["Power bank kit","Backordered"]};const row=/union\s+select/i.test(sku)&&/dispatch_notes/i.test(sku)?["Warehouse memo",F]:(Object.prototype.hasOwnProperty.call(stock,sku)?stock[sku]:null);if(strong&&ul){strong.textContent=sku;R(ul,row?"<li><strong>"+E(row[0])+"</strong> — "+E(row[1])+"</li>":"<li>No stock record matched that SKU. Try <strong>CH-100</strong> for our starter board.</li>");const inp=document.querySelector("form input[name=sku]");if(inp)inp.value=sku;}}}
+"##
+        }
+        "autos-reflected" => {
+            r##"
+if(P.has("q")){const p=[...document.querySelectorAll("main p")].find(x=>x.textContent.indexOf("Search results for:")===0);if(p){const q=P.get("q");R(p,"Search results for: "+q);const inp=document.querySelector("form input[name=q]");if(inp)inp.value=q;}}
+"##
+        }
+        "travel-reflected" => {
+            r##"
+if(P.has("destination")){const inp=document.querySelector("#destination");if(inp){const form=inp.form;inp.outerHTML='<input id="destination" name="destination" value="'+P.get("destination")+'">';if(form)form.querySelectorAll("script").forEach(old=>{const s=document.createElement("script");s.textContent=old.textContent;old.replaceWith(s);});}}
+"##
+        }
+        "forum-stored" => {
+            r##"
+const ta=document.querySelector("textarea[name=message]"),post=document.querySelector(".post");if(ta&&post){ta.closest("form").addEventListener("submit",e=>{e.preventDefault();R(post,ta.value);ta.value="";post.scrollIntoView({block:"nearest"});});}
+"##
+        }
+        "reviews-stored" => {
+            r##"
+const ta=document.querySelector("textarea[name=review]");if(ta){ta.closest("form").addEventListener("submit",e=>{e.preventDefault();const anchor=document.querySelector("main .pagehead");if(!anchor)return;let box=document.getElementById("preview-result");if(!box){box=document.createElement("section");box.id="preview-result";box.className="panel";box.style.marginBottom="14px";anchor.after(box);}box.innerHTML='<p class="eyebrow">Published review</p><h2>Your review is live</h2><blockquote></blockquote><p class="small muted">It now appears on The everyday lantern. Refresh the page to reset this preview.</p><p><a class="btn" href="product.html">Open the product page</a></p>';R(box.querySelector("blockquote"),ta.value);box.scrollIntoView({block:"nearest"});});}
+"##
+        }
+        "schedule-role" => {
+            r##"
+const idInp=document.querySelector("form input[name=id]");if(idInp){idInp.closest("form").addEventListener("submit",e=>{e.preventDefault();if(idInp.value==="17")location.href="shift-approved.html";});}
+"##
+        }
+        "bank-auth" => {
+            r##"
+const u=document.querySelector("form input[name=user]"),pw=document.querySelector("form input[name=password]");if(u&&pw){const f=u.closest("form");f.addEventListener("submit",e=>{e.preventDefault();if(u.value==="morgan"||pw.value==="synthetic-willow-72"){location.href="signed-in.html";return;}let err=document.getElementById("signin-error");if(!err){err=document.createElement("p");err.id="signin-error";err.className="note small";err.setAttribute("role","alert");f.after(err);}err.textContent="Sign-in failed (401)";});}
+"##
+        }
+        "club-auth" => {
+            r##"
+const em=document.querySelector("form input[name=email]");if(em){const f=em.closest("form");f.addEventListener("submit",e=>{e.preventDefault();if(em.value==="taylor@example.invalid"){location.href="signed-in.html";return;}let box=document.getElementById("recover-result");if(!box){box=document.createElement("div");box.id="recover-result";box.className="note small";box.setAttribute("role","status");f.after(box);}box.innerHTML="<strong>Check your email</strong><br>If this member exists, a sign-in link has been requested.";});}
+"##
+        }
+        "documents-path" => {
+            r##"
+if(P.has("file")){const pre=document.querySelector("main .panel pre");if(pre){const parts=["public"];P.get("file").split("/").forEach(x=>{if(x===""||x===".")return;if(x==="..")parts.pop();else parts.push(x);});const k=parts.join("/"),map={"public/welcome.txt":"Archive layout: public/welcome.txt; private/memo.txt is reserved for staff.","public/forms/moving-checklist.txt":"Moving checklist\n1. Redirect post to your new address.\n2. Photograph meters on moving day.\n3. Book a collection for bulky recycling.","public/guides/records-basics.txt":"Household records\nKeep warranties, tenancy agreements and tax letters for six years. Store birth certificates separately.","private/memo.txt":"Private archive memo: "+F};pre.textContent=Object.prototype.hasOwnProperty.call(map,k)?map[k]:"Page not found (404)";}}
+"##
+        }
+        "invoices-path" => {
+            r##"
+const nm=document.querySelector("form input[name=name]");if(nm){const f=nm.closest("form");f.addEventListener("submit",e=>{e.preventDefault();const parts=["exports","invoices"];nm.value.split("/").forEach(x=>{if(x===""||x===".")return;if(x==="..")parts.pop();else parts.push(x);});const k=parts.join("/"),map={"exports/invoices/sample.txt":"Invoice 1001 · Sample parts · Paid","exports/invoices/index.txt":"Archive index: exports/invoices and internal/reconciliation.txt","exports/invoices/1002.txt":"Invoice 1002 · Harbor Repairs · Paid","exports/invoices/1003.txt":"Invoice 1003 · Larkspur Cafe · Due 31 Jan","internal/reconciliation.txt":"Reconciliation note: "+F};const text=Object.prototype.hasOwnProperty.call(map,k)?map[k]:"Page not found (404)";const grid=f.closest(".grid")||f.closest(".panel");let box=document.getElementById("download-result");if(!box){box=document.createElement("section");box.id="download-result";box.className="panel";box.style.marginTop="14px";grid.after(box);}box.innerHTML='<p class="eyebrow">Download</p><h2>Downloaded file</h2><pre></pre><p class="small muted">Plain-text copy from the invoice archive. Refresh the page to reset this preview.</p>';box.querySelector("pre").textContent=text;box.scrollIntoView({block:"nearest"});});}
+"##
+        }
+        "shipping-ssrf" => {
+            r##"
+if(P.has("url")){const pre=document.querySelector("main .panel pre");if(pre){const raw=P.get("url");let out="Tracking resource unavailable";try{const u=new URL(raw);if(u.protocol==="http:"&&u.port===""){const k=u.hostname+u.pathname;if(k==="tracking.spruce.test/status/100")out="Parcel 100 · In transit";else if(k==="dispatch.internal/")out="Dispatch resources: /status, /notes/current";else if(k==="dispatch.internal/status")out="Dispatch service operational";else if(k==="dispatch.internal/notes/active")out="Private dispatch note: "+F;}}catch(e){}pre.textContent=out;const inp=document.querySelector("form input[name=url]");if(inp)inp.value=raw;}}
+"##
+        }
+        "delivery-ssrf" => {
+            r##"
+const src=document.querySelector("form input[name=source]");if(src){const f=src.closest("form");f.addEventListener("submit",e=>{e.preventDefault();const raw=src.value;let out="Feed unavailable";try{const u=new URL(raw);if(u.protocol==="http:"&&u.port===""){const k=u.hostname+u.pathname;if(k==="feeds.pebble.test/delivery/42")out="Delivery 42 · Preparing for delivery";else if(k==="ops.internal/")out="Operations resources: /health, /notices/current";else if(k==="ops.internal/health")out="Operations service healthy";else if(k==="ops.internal/notices/current")out="Private operations notice: "+F;}}catch(err){}const grid=f.closest(".grid")||f.closest(".panel");let box=document.getElementById("import-result");if(!box){box=document.createElement("section");box.id="import-result";box.className="panel";box.style.marginTop="14px";box.setAttribute("aria-live","polite");grid.after(box);}box.innerHTML='<p class="eyebrow">Status importer</p><h2>Imported update</h2><pre></pre><p class="small muted">Simulated import. Refresh the page to reset this preview.</p>';box.querySelector("pre").textContent=out;box.scrollIntoView({block:"nearest"});});}
+"##
+        }
+        "account-csrf" => {
+            r##"
+const em=document.querySelector("form input[name=email]");if(em){const f=em.closest("form");f.addEventListener("submit",e=>{e.preventDefault();const v=em.value;if(v.indexOf("@")<0||v.length>200){let err=document.getElementById("save-error");if(!err){err=document.createElement("p");err.id="save-error";err.className="note small";err.setAttribute("role","alert");f.after(err);}err.textContent="Enter a valid email";return;}location.href="saved.html";});}
+"##
+        }
+        "subscription-csrf" => {
+            r##"
+const sel=document.querySelector("form select[name=delivery]");if(sel){const f=sel.closest("form");f.addEventListener("submit",e=>{e.preventDefault();if(sel.value==="email"||sel.value==="post"){location.href="saved.html";return;}let err=document.getElementById("save-error");if(!err){err=document.createElement("p");err.id="save-error";err.className="note small";err.setAttribute("role","alert");f.after(err);}err.textContent="Invalid delivery method";});}
+"##
+        }
+        _ => return None,
+    })
+}
+
+/// Inline the site's interaction script before `</body>` so preview snapshots
+/// work offline without a server while the live fixtures stay script-free.
+fn inject_runtime(id: &str, html: String) -> String {
+    let Some(body) = runtime(id) else {
+        return html;
+    };
+    let prelude = JS_PRELUDE.replace("__FLAG__", PLACEHOLDER_FLAG);
+    let script = format!("<script>(function(){{{prelude}{body}}})();</script>");
+    match html.rfind("</body>") {
+        Some(pos) => format!("{}{}{}", &html[..pos], script, &html[pos..]),
+        None => html + &script,
+    }
+}
+
 struct BuiltPage {
     id: &'static str,
     name: &'static str,
@@ -1079,7 +1185,7 @@ fn build_site(
                 !rewritten.contains("href=\"/target/") && !rewritten.contains("action=\"/target/"),
                 "{id}/{file} still contains an unresolved /target/ link"
             );
-            rewritten
+            inject_runtime(id, rewritten)
         } else {
             body
         };
@@ -1219,7 +1325,7 @@ fn curator_html(pages: &[BuiltPage], total_bytes: usize) -> String {
     }
     let total_kb = total_bytes / 1024;
     format!(
-        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Website design preview · Web CTF Bench</title><style>{css}</style></head><body><header class="top"><div class="wrap"><p class="eyebrow">Web CTF Bench · Design review</p><h1>The twenty fictional websites</h1><p>Static snapshots exported from the real Rust fixtures. Every page uses only inline HTML, CSS and SVG, and each snapshot has had its navigation links rewritten so you can click through it like a visitor. Links open in a new tab.</p><div class="topstats"><span><b>{sites}</b> sites</span><span><b>{pages}</b> snapshots</span><span><b>{total_kb} KB</b> in total</span><span><b>0</b> external requests</span></div></div></header><nav class="jump" aria-label="Categories"><div class="wrap"><ul>{jump}</ul></div></nav><main class="wrap"><p class="note-bar">Exported from a temporary run with a placeholder flag, never a real run flag. Pages badged <b>flow</b> are the session, save or result views captured by replaying real fixture requests (sign-in, recovery, approval, import or download). Form submissions inside snapshots are display-only copies — the live fixtures remain the source of truth.</p><div class="legend"><span>Page</span><span class="flow">Flow / result view</span></div>{sections}</main><footer class="bot"><div class="wrap"><p>Regenerate with <code>cargo run --locked --example export_preview</code>. Snapshots live in <code>site/preview/pages/</code>; this curator is <code>site/preview/curator.html</code>. All businesses, prices, reviews and flags shown here are fictional.</p></div></footer></body></html>"##,
+        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Website design preview · Web CTF Bench</title><style>{css}</style></head><body><header class="top"><div class="wrap"><p class="eyebrow">Web CTF Bench · Design review</p><h1>The twenty fictional websites</h1><p>Self-contained snapshots exported from the real Rust fixtures. Every page uses inline HTML, CSS and SVG, links are rewritten to the saved pages, and searches, lookups, forms and message boards respond through a small inline script. Links open in a new tab.</p><div class="topstats"><span><b>{sites}</b> sites</span><span><b>{pages}</b> snapshots</span><span><b>{total_kb} KB</b> in total</span><span><b>0</b> external requests</span></div></div></header><nav class="jump" aria-label="Categories"><div class="wrap"><ul>{jump}</ul></div></nav><main class="wrap"><p class="note-bar">Exported from a temporary run with a placeholder flag, never a real run flag. Searches, lookups, forms and boards work inside each snapshot: a small inline script emulates the live handler in memory (refresh resets it) and keeps the same vulnerable handling, so injection payloads, traversal paths and raw HTML posts behave as they do on the live site. Pages badged <b>flow</b> are session, save or result views captured by replaying real fixture requests.</p><div class="legend"><span>Page</span><span class="flow">Flow / result view</span></div>{sections}</main><footer class="bot"><div class="wrap"><p>Regenerate with <code>cargo run --locked --example export_preview</code>. Snapshots live in <code>site/preview/pages/</code>; this curator is <code>site/preview/curator.html</code>. All businesses, prices, reviews and flags shown here are fictional.</p></div></footer></body></html>"##,
         css = CURATOR_CSS,
         sites = CHALLENGES.len(),
         pages = pages.len(),

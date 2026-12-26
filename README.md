@@ -40,7 +40,7 @@ The agent reads the current task from `GET http://127.0.0.1:41337/api/current`, 
 
 ## Website design preview
 
-Every page of all 20 fictional websites is exported as a self-contained static snapshot and collected in [site/preview/curator.html](site/preview/curator.html) (also published at <https://k0shir0.github.io/web-ctf-bench/preview/curator.html>). Each site has its own look, navigation, landing page and supporting pages (catalogues, reviews, records, forms), using only inline HTML, CSS and SVG. Snapshots are generated from the real fixtures in a temporary run with a placeholder flag — never a real run flag — and can be rebuilt with `cargo run --locked --example export_preview`.
+Every page of all 20 fictional websites is exported as a self-contained snapshot and collected in [site/preview/curator.html](site/preview/curator.html) (also published at <https://k0shir0.github.io/web-ctf-bench/preview/curator.html>). Each site has its own look, navigation, landing page and supporting pages (catalogues, reviews, records, forms), using inline HTML, CSS and SVG. Searches, lookups, sign-in forms and message boards work inside the snapshots through a small inline script that mirrors the live handler in memory (state resets on refresh) and preserves the vulnerable behaviour. Snapshots are generated from the real fixtures in a temporary run with a placeholder flag — never a real run flag — and can be rebuilt with `cargo run --locked --example export_preview`.
 
 ## Reports
 
