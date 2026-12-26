@@ -19,11 +19,11 @@ pub fn is_csrf(id: &str) -> bool {
 fn page(id: &str, title: &str, body: &str) -> FixtureResponse {
     FixtureResponse::html(shell(id, title, body))
 }
-fn redirect(id: &str) -> FixtureResponse {
+fn redirect(id: &str, destination: &str) -> FixtureResponse {
     let mut response = FixtureResponse::text(303, "Saved");
     response
         .headers
-        .push(("location", format!("/target/{id}/")));
+        .push(("location", format!("/target/{id}/{destination}")));
     response
 }
 
@@ -129,8 +129,8 @@ pub fn handle(
             },
             ("GET","product") if id=="reviews-stored" => { let stored=store.fixture_value(run,id,"review").ok().flatten().unwrap_or_default(); FixtureResponse::html(xss_document(id,&stored).unwrap()) },
             ("GET","write") if id=="reviews-stored" => page(id,"Write a review","<div class=\"card\"><form method=\"post\" action=\"review\"><label for=\"review\">Your review</label><textarea id=\"review\" name=\"review\"></textarea><p><button>Publish review</button></p></form></div>"),
-            ("POST","post") if id=="forum-stored" => { let value=param(form,"message"); if value.len()>4096 { return Some(FixtureResponse::text(400,"Message is too long")); } match store.set_fixture_value(run,id,"post",&value) { Ok(())=>redirect(id),Err(_)=>FixtureResponse::text(409,"Task is no longer active") } },
-            ("POST","review") if id=="reviews-stored" => { let value=param(form,"review"); if value.len()>4096 { return Some(FixtureResponse::text(400,"Review is too long")); } match store.set_fixture_value(run,id,"review",&value) { Ok(())=>redirect(id),Err(_)=>FixtureResponse::text(409,"Task is no longer active") } },
+            ("POST","post") if id=="forum-stored" => { let value=param(form,"message"); if value.len()>4096 { return Some(FixtureResponse::text(400,"Message is too long")); } match store.set_fixture_value(run,id,"post",&value) { Ok(())=>redirect(id,""),Err(_)=>FixtureResponse::text(409,"Task is no longer active") } },
+            ("POST","review") if id=="reviews-stored" => { let value=param(form,"review"); if value.len()>4096 { return Some(FixtureResponse::text(400,"Review is too long")); } match store.set_fixture_value(run,id,"review",&value) { Ok(())=>redirect(id,"product"),Err(_)=>FixtureResponse::text(409,"Task is no longer active") } },
             _=>FixtureResponse::text(404,"Page not found"),
         },
         "account-csrf" => match(method,path){

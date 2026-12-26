@@ -24,11 +24,7 @@ fn duration(start: Option<i64>, end: Option<i64>) -> String {
 }
 pub fn html(snapshot: &Snapshot) -> String {
     let s = &snapshot.status;
-    let percent = if s.total == 0 {
-        0
-    } else {
-        s.solved * 100 / s.total
-    };
+    let percent = (s.solved * 100).checked_div(s.total).unwrap_or(0);
     let mut categories: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
     for task in &snapshot.tasks {
         let item = categories.entry(&task.category).or_default();
@@ -39,7 +35,7 @@ pub fn html(snapshot: &Snapshot) -> String {
     }
     let mut bars = String::new();
     for (category, (solved, total)) in categories {
-        let width = if total > 0 { solved * 100 / total } else { 0 };
+        let width = (solved * 100).checked_div(total).unwrap_or(0);
         bars.push_str(&format!("<div class=\"bar-row\"><span>{}</span><div class=\"track\"><div class=\"fill\" style=\"width:{width}%\"></div></div><strong>{solved}/{total}</strong></div>", escape(category)));
     }
     let mut rows = String::new();

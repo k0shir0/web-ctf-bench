@@ -64,7 +64,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
             })?;
     let url = format!("http://127.0.0.1:{PORT}/");
-    println!("Web CTF Bench (development build)\nLocal curator: {url}\nPress Ctrl+C to stop. Runs are saved automatically.");
+    println!(
+        "Web CTF Bench {}\nLocal curator: {url}\nPress Ctrl+C to stop. Runs are saved automatically.",
+        web_ctf_bench::catalog::BENCHMARK_VERSION
+    );
     if !args.iter().any(|a| a == "--no-open") {
         open_browser(&url);
     }
