@@ -278,7 +278,7 @@ pub fn shell(id: &str, title: &str, active: &str, content: &str) -> String {
         })
         .collect::<String>();
     format!(
-        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · {name}</title><style>:root{{--accent:{accent};--paper:{paper};--tint:{tint};--ink:#1c262b;--mut:#57666c;--line:#dce3e2;--r:14px}}{css}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="site"><div class="wrap bar"><a class="brand" href="/target/{id}/"><span class="logo" aria-hidden="true">{mark}</span>{name}</a><nav class="nav" aria-label="Main">{nav}</nav></div></header><main id="main" class="wrap">{content}</main><footer class="site"><div class="wrap foot"><p><strong>{name}</strong> — {place}</p><p class="muted">Fictional training website · No real services or customer data</p></div></footer></body></html>"##,
+        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · {name}</title><style>:root{{--accent:{accent};--paper:{paper};--tint:{tint};--ink:#1c262b;--mut:#57666c;--line:#dce3e2;--r:14px}}{css}</style></head><body><a class="skip" href="#main">Skip to content</a><header class="site"><div class="wrap bar"><a class="brand" href="/target/{id}/"><span class="logo" aria-hidden="true">{mark}</span>{name}</a><nav class="nav" aria-label="Main">{nav}</nav></div></header><main id="main" class="wrap">{content}</main><footer class="site"><div class="wrap foot"><p><strong>{name}</strong> — {place}</p></div></footer></body></html>"##,
         title = escape(title),
         name = escape(name),
         accent = site.accent,

@@ -246,7 +246,11 @@ fn browser_fixture_routes_behave_normally_and_never_disclose_flags() {
         );
         assert_eq!(landing.status, 200, "{} landing", task.id);
         assert!(!landing.body.contains(&flag), "{} leaks its flag", task.id);
-        assert!(landing.body.contains("Fictional training website"));
+        assert!(
+            !landing.body.contains("Fictional training website"),
+            "{} still shows the boilerplate footer disclaimer",
+            task.id
+        );
 
         match task.id {
             "autos-reflected" | "travel-reflected" => {
