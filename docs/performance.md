@@ -15,8 +15,11 @@ Measured on the V1.0.0 release executable built from this repository (`x86_64-pc
 
 | Item | Measured |
 | --- | --- |
-| `web-ctf-bench.exe` | 4,028,928 bytes (3.84 MiB) |
-| Portable ZIP (`web-ctf-bench-v1.0.0-windows-x64.zip`: executable, README, CONTRIBUTING, licenses, docs, skill, manifest, fictional example report) | about 1.8 MiB; the exact published byte size and SHA-256 are listed in the GitHub release and its `.sha256` asset |
+| `web-ctf-bench.exe`, locally built release (measured build, rustc 1.97.1) | 4,028,928 bytes (3.84 MiB) |
+| Local portable ZIP (`web-ctf-bench-v1.0.0-windows-x64.zip`: executable, README, CONTRIBUTING, licenses, docs, skill, manifest, fictional example report) | 1,931,092 bytes (1.84 MiB) |
+| Published GitHub release asset (`web-ctf-bench-v1.0.0-windows-x64.zip`, built by `.github/workflows/release.yml` on `windows-latest` with the current stable Rust toolchain) | 2,013,339 bytes (1.92 MiB); `web-ctf-bench.exe` inside it is 4,050,432 bytes (3.86 MiB); SHA-256 `050f38f5adbdd8b1ea9ceeea0f40ebdaa1d792d6e04b8f80af44138b9c7e79bf` |
+
+All timing, memory and payload figures in this document were measured on the locally built release executable (4,028,928 bytes) on the machine described below. The CI-built executable is 21,504 bytes larger; no separate timing claims are made for it, but the published ZIP was downloaded, its SHA-256 checked against the attached `.sha256` asset, and `scripts/smoke-test.ps1` passed 13/13 checks against the extracted executable.
 
 All web assets are embedded in the executable: the curator page is 10,342 bytes of HTML with inline CSS and small inline JavaScript, and the fixture, verifier, inspector, store and report code is compiled into the binary. No runtime, browser engine or asset folder is bundled; the verifier uses a locally installed Edge or Chrome only when an XSS/CSRF check is requested.
 

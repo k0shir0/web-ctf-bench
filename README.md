@@ -60,7 +60,7 @@ Measured on the release executable on 2026-12-25 (AMD Ryzen 5 5500, 24 GB RAM, W
 
 | Measurement | Result |
 | --- | --- |
-| Executable / portable ZIP | 4,028,928 bytes (3.84 MiB) / about 1.8 MiB |
+| Executable / portable ZIP | 4,028,928 bytes (3.84 MiB) / 1,931,092 bytes (1.84 MiB) for the measured local release build; published v1.0.0 release ZIP 2,013,339 bytes (1.92 MiB), built in CI |
 | Cold launch (fresh data) / resume launch | median 551 ms / 551 ms (7 trials each) |
 | Idle 10 s | 0.0 ms CPU, 7.25 MiB working set, 1.68 MiB private |
 | 200 sequential target requests | 0.156 ms server CPU per request; 16.49 ms client-observed mean; 7.93 MiB working set after |
@@ -68,7 +68,7 @@ Measured on the release executable on 2026-12-25 (AMD Ryzen 5 5500, 24 GB RAM, W
 | `GET /api/current` / landing page / inspector (one event) | 599 / 2,251 / 345 bytes |
 | Completed report JSON / HTML | 49,109 / 65,425 bytes; median render 53 ms / 66 ms |
 
-These are observations on one machine, not guarantees. Browser paint time, LLM co-residency and fresh-VM installations were not measured.
+The timings were measured on the maintainer-built release executable (`web-ctf-bench.exe`, 4,028,928 bytes, rustc 1.97.1). The published GitHub release asset is built by the same `scripts/package-windows.ps1` script in GitHub Actions with the current stable Rust toolchain: its executable is 4,050,432 bytes (3.86 MiB) inside `web-ctf-bench-v1.0.0-windows-x64.zip` (2,013,339 bytes, 1.92 MiB, SHA-256 `050f38f5adbdd8b1ea9ceeea0f40ebdaa1d792d6e04b8f80af44138b9c7e79bf`), and the release smoke test also passed against that downloaded executable. These are observations on one machine, not guarantees. Browser paint time, LLM co-residency and fresh-VM installations were not measured.
 
 ## Honest limitations
 
