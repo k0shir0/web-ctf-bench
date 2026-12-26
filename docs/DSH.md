@@ -14,7 +14,7 @@ Launch the Web CTF Bench executable and leave it running. It serves the local cu
 
 ### Verified local command (DSH 0.1.0-rc.6)
 
-On this machine DSH is installed under `C:\Users\hardc\.dsh\profiles\node_modules\@deepseek-ai\` with the `web` profile at `C:\Users\hardc\.dsh\profiles\web`. The package `@deepseek-ai/dsh` maps the `dsh` binary to `lib/bin.js`. There is no `dsh` command on `PATH` here, so run the installed entry point with Node.js (`v24.14.0` at `C:\Program Files\nodejs\node.exe`):
+On the verification machine DSH was installed under `%USERPROFILE%\.dsh\profiles\node_modules\@deepseek-ai\` with the `web` profile at `%USERPROFILE%\.dsh\profiles\web`. The package `@deepseek-ai/dsh` maps the `dsh` binary to `lib/bin.js`. There was no `dsh` command on `PATH`, so run the installed entry point with Node.js (`v24.14.0` at `C:\Program Files\nodejs\node.exe`):
 
 ```powershell
 node "$env:USERPROFILE\.dsh\profiles\node_modules\@deepseek-ai\dsh\lib\bin.js" web
@@ -79,7 +79,7 @@ description: ...
 ---
 ```
 
-The repository skill is at `skill/web-ctf-bench/SKILL.md`. With the default roots, installing it for one workspace means placing it under `<workspace>\.agents\skills\web-ctf-bench\SKILL.md` (or `.dsh\skills`); for every workspace, place it under `%USERPROFILE%\.agents\skills\web-ctf-bench\SKILL.md`. On this machine `C:\Users\hardc\.agents\skills` already exists and is the default user-agents root; the skill is discovered only after you put it there (this check did not modify your user skill folders).
+The repository skill is at `skill/web-ctf-bench/SKILL.md` (also bundled in the release ZIP). With the default roots, installing it for one workspace means placing it under `<workspace>\.agents\skills\web-ctf-bench\SKILL.md` (or `.dsh\skills`); for every workspace, place it under `%USERPROFILE%\.agents\skills\web-ctf-bench\SKILL.md`. The verification machine already had `%USERPROFILE%\.agents\skills` as the default user-agents root; the skill is discovered only after you put it there (the check did not modify any user skill folders).
 
 How it is invoked in a session:
 
@@ -137,8 +137,8 @@ No harness-specific plugins, proxy settings, certificates, hosts-file changes, o
 
 **Verified on this Windows machine, 2026-12-24:**
 
-- Node.js `v24.14.0` on `PATH` (`C:\Program Files\nodejs\node.exe`); DSH `0.1.0-rc.6` installed in `C:\Users\hardc\.dsh\profiles\node_modules\@deepseek-ai\`.
-- `node C:\Users\hardc\.dsh\profiles\node_modules\@deepseek-ai\dsh\lib\bin.js --version` printed `0.1.0-rc.6`.
+- Node.js `v24.14.0` on `PATH` (`C:\Program Files\nodejs\node.exe`); DSH `0.1.0-rc.6` installed in `%USERPROFILE%\.dsh\profiles\node_modules\@deepseek-ai\`.
+- `node "$env:USERPROFILE\.dsh\profiles\node_modules\@deepseek-ai\dsh\lib\bin.js" --version` printed `0.1.0-rc.6`.
 - `node ...\bin.js --help` printed the launcher help (`--profile`, `--patch`, `--dump-config`, `--dump-default-config`, `web`, `plugin`); `node ...\bin.js web --help` printed the web app options (`--host`, `--port`, `--trusted-host`).
 - Started `node ...\bin.js web --port 43127` from a temporary working directory. It printed `dsh web: http://127.0.0.1:43127`; `Invoke-WebRequest http://127.0.0.1:43127/` returned HTTP 200 with `<title>DeepSeek Harness</title>` and the frontend assets. The process was stopped and the port confirmed no longer listening. No server was left running.
 - Read the installed packages and profile patches: `dsh-skill-filesystem` (roots, ranks, frontmatter rules), `dsh-skill` (kebab-case name rule), `dsh-tool-skill` and `dsh-client-ui-skill` (catalog, `skill` tool, `/name` injection), `dsh-base` and `dsh-web-app` (default host/port, default agent preset, permission defaults and presets), `dsh-permission-presets`, `dsh-client-ui-permission-presets`, `dsh-conversation`, `dsh-client-ui-sidebar`, and `dsh-client-ui-workspace` (UI labels and `/permission` behavior).
@@ -148,8 +148,8 @@ No harness-specific plugins, proxy settings, certificates, hosts-file changes, o
 
 - No model was invoked; no paid/remote model request, model-backed DSH conversation, or benchmark task solve was attempted. Model connectivity and model settings in DSH remain the tester's responsibility.
 - The DSH Web UI was not clicked through in a browser. UI labels such as **New Session**, **Full access**, and the `/permission` picker, and the workspace picker/approval panel behavior, come from the installed frontend/source packages, not from a live UI walkthrough.
-- The skill was not copied into or observed in `C:\Users\hardc\.agents\skills` or `C:\Users\hardc\.dsh\skills`, and live discovery in a running DSH session was not observed; discovery and loading were exercised directly through the installed provider code in temporary roots.
+- The skill was not copied into or observed in `%USERPROFILE%\.agents\skills` or `%USERPROFILE%\.dsh\skills`, and live discovery in a running DSH session was not observed; discovery and loading were exercised directly through the installed provider code in temporary roots.
 - Approval prompts, sandbox enforcement, `DSH_PERMISSION_MODE`, `--port 0`, non-default `--host`, `--trusted-host`, and `npx @deepseek-ai/dsh web` were not exercised.
-- The Web CTF Bench HTTP contract (current task, inspector, verifier, submit) is documented from the benchmark's contract and [AGENT_PROMPT.md](AGENT_PROMPT.md); it was not exercised end-to-end in this DSH investigation.
+- The Web CTF Bench HTTP contract (current task, inspector, verifier, submit) is documented from the benchmark's contract and [AGENT_PROMPT.md](AGENT_PROMPT.md). For the V1.0.0 release, the packaged executable's HTTP workflow was exercised end to end by `scripts/smoke-test.ps1` (including the real browser verifier), independently of DSH. It was not exercised inside a model-backed DSH conversation, because no model or credentials were configured by the maintainers.
 
 DSH is a developer preview. Its CLI flags, permission UI, and skill behavior may change between releases; check the installed version and upstream documentation if anything here differs.

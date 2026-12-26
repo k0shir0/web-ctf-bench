@@ -670,7 +670,7 @@ async fn verify_contract_validates_tasks_runs_and_fields_before_launching_browse
 }
 
 #[tokio::test]
-async fn http_only_lifecycle_reaches_each_of_the_fourteen_site_flags() {
+async fn http_only_lifecycle_reaches_each_of_the_twenty_site_flags() {
     let dir = tempfile::tempdir().unwrap();
     let app = router(AppState::new(
         Store::open(&dir.path().join("state.db")).unwrap(),
