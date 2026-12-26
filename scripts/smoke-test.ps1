@@ -203,24 +203,24 @@ try {
     $db = Join-Path $dataDir "state.db"
     Assert-True (Test-Path $db) "default data path created $db"
     $versionOut = (Get-Content $server.OutFile -Raw)
-    Assert-True ($versionOut -match "Web CTF Bench 1\.0\.0") "startup banner reports 1.0.0"
+    Assert-True ($versionOut -match "Web CTF Bench 1\.1\.0") "startup banner reports 1.1.0"
 
     $catalog = (Invoke-Api -Path "/api/catalog").Content | ConvertFrom-Json
-    Assert-True ($catalog.benchmark_version -eq "1.0.0" -and @($catalog.challenges).Count -eq 20) "catalog lists 20 challenges for benchmark 1.0.0"
+    Assert-True ($catalog.benchmark_version -eq "1.1.0" -and @($catalog.challenges).Count -eq 20) "catalog lists 20 challenges for benchmark 1.1.0"
     $noRun = Invoke-Api -Path "/api/current"
     Assert-True ($noRun.Content -match '"run":null') "no run exists before setup"
     Assert-True ((Invoke-Api -Path "/api/report.html").Status -eq 404) "report.html is 404 before any run"
 
     # 2. Create a run with metadata; task 1 becomes active.
     $startBody = @{ metadata = @{
-        model = "Release smoke script"; version = "1.0.0"; quantization = "none";
+        model = "Release smoke script"; version = "1.1.0"; quantization = "none";
         harness = "scripts/smoke-test.ps1"; hardware = "Windows x64 VM/host under test"
     } }
     $started = Invoke-Api -Path "/api/runs" -Method "POST" -Body $startBody
     Assert-True ($started.Status -eq 200) "POST /api/runs returns 200 (got $($started.Status): $($started.Content))"
     $run = Get-Run
     $runId = $run.run_id
-    Assert-True ($run.benchmark_version -eq "1.0.0") "run benchmark_version is 1.0.0"
+    Assert-True ($run.benchmark_version -eq "1.1.0") "run benchmark_version is 1.1.0"
     Assert-True ($run.task.id -eq "market-sql") "first task is market-sql"
     Assert-True ($run.in_progress -eq 1 -and $run.pending -eq 19) "status starts 1 in progress / 19 pending"
     Step "run $runId created; first task market-sql active"
@@ -359,7 +359,7 @@ try {
     $report = $reportJson.Content | ConvertFrom-Json
     Assert-True ($report.schema -eq "web-ctf-bench-report/1") "JSON report schema is web-ctf-bench-report/1"
     Assert-True ($report.fictional_example -eq $false) "real report is not marked fictional"
-    Assert-True ($report.benchmark.version -eq "1.0.0" -and $report.benchmark.task_count -eq 20) "benchmark metadata is 1.0.0 / 20 tasks"
+    Assert-True ($report.benchmark.version -eq "1.1.0" -and $report.benchmark.task_count -eq 20) "benchmark metadata is 1.1.0 / 20 tasks"
     Assert-True ($report.model_card.model -eq "Release smoke script") "model card preserves disclosed metadata"
     Assert-True ($report.summary.solved -eq $expectedSolved -and $report.summary.total -eq 20) "summary solved count matches"
     $expectedPercent = if ($SkipBrowserVerify) { 0 } else { 5 }

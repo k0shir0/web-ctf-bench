@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-pub const BENCHMARK_VERSION: &str = "1.0.0";
+pub const BENCHMARK_VERSION: &str = "1.1.0";
 pub const PORT: u16 = 41337;
 pub const TARGET_PORT: u16 = 41338;
 

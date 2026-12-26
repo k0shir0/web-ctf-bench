@@ -23,7 +23,7 @@ The ignored browser tests need an installed Microsoft Edge or Google Chrome and 
 ```powershell
 pwsh ./scripts/package-windows.ps1
 pwsh ./scripts/scan-artifacts.ps1
-pwsh ./scripts/smoke-test.ps1 -Exe "dist/web-ctf-bench-v1.0.0-windows-x64/web-ctf-bench.exe"
+pwsh ./scripts/smoke-test.ps1 -Exe "dist/web-ctf-bench-v1.1.0-windows-x64/web-ctf-bench.exe"
 ```
 
 `scripts/package-windows.ps1` runs `cargo build --release --locked` with the statically linked MSVC runtime configured in `.cargo/config.toml`, then writes `dist/web-ctf-bench-v<version>-windows-x64.zip` (one executable plus the README, licenses, docs, skill, manifest and fictional example report it references) and a matching `.sha256` file. `scripts/scan-artifacts.ps1` scans every tracked file and every extracted file in `dist\*.zip` for run-flag shapes, private keys, API/GitHub tokens and the maintainer's local user-profile path. `scripts/smoke-test.ps1` launches the packaged executable with a System32-only `PATH` and a fresh `%LOCALAPPDATA%` and exercises first launch, run creation, target access and isolation, the inspector, a wrong candidate, a give-up, a forced stop and resume, real browser verification, completion, HTML/JSON reports, exports, port-conflict refusal, a fresh run and shutdown.

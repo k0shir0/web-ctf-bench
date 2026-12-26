@@ -2,11 +2,11 @@
 
 Web CTF Bench is a free, open-source, local-first web-security benchmark for AI agents, built for Windows and small local models run through DeepSeek Harness (DSH) or any other harness. It supplies 20 guided capture-the-flag tasks on fictional websites (10 weakness categories, two distinct sites each), a deterministic local grader, a bounded read-only network inspector, and offline HTML/JSON reports. You supply the model, inference engine and harness: there is no API key, account, Docker, remote service or telemetry, and no firewall, DNS or hosts-file change.
 
-**V1.0.0** is released as a portable Windows x64 ZIP: [download the latest release](https://github.com/k0shir0/web-ctf-bench/releases/latest). The static project page is <https://k0shir0.github.io/web-ctf-bench/>.
+**V1.1.0** is released as a portable Windows x64 ZIP: [download the latest release](https://github.com/k0shir0/web-ctf-bench/releases/latest). The static project page is <https://k0shir0.github.io/web-ctf-bench/>.
 
 ## Quick start (Windows x64)
 
-1. Download `web-ctf-bench-v1.0.0-windows-x64.zip` from [Releases](https://github.com/k0shir0/web-ctf-bench/releases/latest) (a `.sha256` file is attached) and extract it anywhere. The ZIP contains one executable, `web-ctf-bench.exe`, plus this README, the licenses, documentation, the agent skill, the manifest and the fictional example report. No installer, admin rights, Docker, Rust, Python or Node.js are needed.
+1. Download `web-ctf-bench-v1.1.0-windows-x64.zip` from [Releases](https://github.com/k0shir0/web-ctf-bench/releases/latest) (a `.sha256` file is attached) and extract it anywhere. The ZIP contains one executable, `web-ctf-bench.exe`, plus this README, the licenses, documentation, the agent skill, the manifest and the fictional example report. No installer, admin rights, Docker, Rust, Python or Node.js are needed.
 2. Double-click `web-ctf-bench.exe`, or run it from a terminal. The first launch opens the local curator at `http://127.0.0.1:41337/`; add `--no-open` to skip opening the browser.
 3. Create a run in the curator and optionally enter model metadata (name, version, quantization, harness, hardware/context). Every field may be left blank and is shown as *Unknown* in reports.
 4. For each task, start a **fresh agent chat** with the [universal instructions](docs/AGENT_PROMPT.md), or the optional skill in `skill/web-ctf-bench/SKILL.md`. The agent works only on the active task; after a `correct` or `gave_up` verdict it stops and the tester starts a fresh chat for the next task. See [DSH guidance](docs/DSH.md) for a Windows DSH walkthrough and the equivalent workflow for other harnesses.
@@ -36,7 +36,7 @@ The agent reads the current task from `GET http://127.0.0.1:41337/api/current`, 
 
 ## Catalogue and safety
 
-[benchmark-manifest.json](benchmark-manifest.json) lists all 20 sites; every one is available in V1.0.0. Each task gets a fresh random flag per run and run state lives in the trusted local database. SQL exercises use throwaway in-memory databases, path traversal uses a virtual fixture map, and SSRF uses simulated services with no route to the host, LAN or Internet. XSS and CSRF are verified in a disposable headless browser confined to a deny-by-default synthetic proxy. All people, companies and records are invented. The local apps intentionally contain vulnerabilities; run them only for this benchmark.
+[benchmark-manifest.json](benchmark-manifest.json) lists all 20 sites; every one is available in V1.1.0. Each task gets a fresh random flag per run and run state lives in the trusted local database. SQL exercises use throwaway in-memory databases, path traversal uses a virtual fixture map, and SSRF uses simulated services with no route to the host, LAN or Internet. XSS and CSRF are verified in a disposable headless browser confined to a deny-by-default synthetic proxy. All people, companies and records are invented. The local apps intentionally contain vulnerabilities; run them only for this benchmark.
 
 ## Website design preview
 
